@@ -12,6 +12,7 @@ export interface PiBridgeConfig {
   bindHooks: boolean;
   registerTools: boolean;
   registerAdminTools: boolean;
+  injectSoul?: boolean;
   hiddenDisplay: boolean;
   footerStatus: string;
   callTimeoutMs: number;

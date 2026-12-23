@@ -210,6 +210,7 @@ instead of replacing it.
 | `timeoutMs` | `30000` | Per-worker-call timeout; alias `callTimeoutMs` |
 | `classifier` | `default` | Automatic selection, `none`, or exact `provider/model-id` |
 | `classifierTimeoutMs` | `5000` | Total discovery/classification deadline |
+| `injectSoul` | `true` | Include Hermes `SOUL.md` in Pi startup context |
 | `contextDisplay` | `true` | Show injected messages; legacy alias `hiddenDisplay` has the same semantics, not inverted |
 | `footerStatus` | `🪽 Icarus` | Status text; alias `statusLabel` |
 
@@ -252,6 +253,7 @@ A complete common configuration example:
     "timeoutMs": 30000,
     "classifier": "default",
     "classifierTimeoutMs": 5000,
+    "injectSoul": true,
     "contextDisplay": true,
     "footerStatus": "🪽 Icarus"
   }

@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { IcarusBridge } from "../src/bridge.js";
-import type { PiBridgeConfig } from "../src/types.js";
+import { bindHooks } from "../src/hooks.js";
+import type { PiBridgeConfig, PiMessage } from "../src/types.js";
 
 const icarusDir = process.env.ICARUS_DIR || join(homedir(), ".hermes", "plugins", "icarus");
 
@@ -15,7 +16,7 @@ function skipIfNoIcarus(t: test.TestContext): void {
   }
 }
 
-async function withBridge(t: test.TestContext): Promise<{ bridge: IcarusBridge; root: string; fabricDir: string }> {
+async function withBridge(t: test.TestContext): Promise<{ bridge: IcarusBridge; config: PiBridgeConfig; root: string; fabricDir: string }> {
   skipIfNoIcarus(t);
   const root = await mkdtemp(join(tmpdir(), "pi-icarus-hook-"));
   const fabricDir = join(root, "fabric");
@@ -60,8 +61,36 @@ async function withBridge(t: test.TestContext): Promise<{ bridge: IcarusBridge; 
     await rm(root, { recursive: true, force: true });
   });
 
-  return { bridge, root, fabricDir };
+  return { bridge, config, root, fabricDir };
 }
+
+test("Soul opt-out preserves Fabric startup context and restores the loader", async (t) => {
+  if (!existsSync(join(icarusDir, "hooks.py")) || !existsSync(join(icarusDir, "tools.py"))) {
+    return t.skip(`Icarus checkout not found at ${icarusDir}`);
+  }
+  const { bridge, config, root } = await withBridge(t);
+  await writeFile(join(root, ".hermes-pi-smoke", "SOUL.md"), "Hermes soul smoke marker");
+  await writeFile(join(root, ".hermes-pi-smoke", ".icarus-state.json"), JSON.stringify({
+    cycle: 0, themes: [], questions: [], learnings: ["Fabric startup smoke marker"],
+  }));
+
+  const messages: PiMessage[] = [];
+  const control = bindHooks({
+    on: () => () => {},
+    registerTool() {},
+    sendMessage: (message) => { messages.push(message as PiMessage); },
+  }, bridge, {
+    ...config,
+    injectSoul: false,
+  });
+  await control.startSession({}, {});
+  assert.equal(messages.length, 1);
+  assert.match(messages[0].content, /Fabric startup smoke marker/);
+  assert.doesNotMatch(messages[0].content, /Hermes soul smoke marker/);
+
+  const normal = await bridge.hook("on_session_start", { session_id: "default-soul", platform: "pi" }) as { context: string };
+  assert.match(normal.context, /Hermes soul smoke marker/);
+});
 
 test("bridged Icarus tools are pass-through", async (t) => {
   const { bridge } = await withBridge(t);

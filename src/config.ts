@@ -142,6 +142,7 @@ export function loadConfig(cwd = process.cwd(), { projectTrusted = false } = {})
     bindHooks: boolValue(packageValue(settings, ["hooks", "bindHooks"]), true),
     registerTools: boolValue(packageValue(settings, ["tools", "registerTools"]), true),
     registerAdminTools: boolValue(packageValue(settings, ["adminTools", "registerAdminTools"]), false),
+    injectSoul: boolValue(packageValue(settings, ["injectSoul"]), true),
     hiddenDisplay: boolValue(packageValue(settings, ["contextDisplay", "hiddenDisplay"]), true),
     footerStatus: packageString(settings, ["footerStatus", "statusLabel"])?.value || "🪽 Icarus",
     callTimeoutMs: intValue(packageValue(settings, ["timeoutMs", "callTimeoutMs"]), 30000),

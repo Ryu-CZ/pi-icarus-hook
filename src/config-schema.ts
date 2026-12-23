@@ -63,6 +63,11 @@ export const CONFIG_SCHEMA = {
       default: 5000,
       description: "Total classifier discovery/request deadline in milliseconds; failure preserves original context.",
     },
+    injectSoul: {
+      type: "boolean",
+      default: true,
+      description: "Include Hermes SOUL.md in new Pi sessions' Icarus startup context.",
+    },
     contextDisplay: {
       type: "boolean",
       default: true,
@@ -116,6 +121,7 @@ export function configSnippet(config: PiBridgeConfig): Record<string, unknown> {
       timeoutMs: config.callTimeoutMs,
       classifier: config.classifier ?? "default",
       classifierTimeoutMs: config.classifierTimeoutMs ?? 5000,
+      injectSoul: config.injectSoul ?? true,
       contextDisplay: config.hiddenDisplay,
       footerStatus: config.footerStatus,
     },
@@ -138,6 +144,7 @@ export function configInspection(config: PiBridgeConfig): Record<string, unknown
       hooks: config.bindHooks,
       tools: config.registerTools,
       adminTools: config.registerAdminTools,
+      injectSoul: config.injectSoul ?? true,
       contextDisplay: config.hiddenDisplay,
       footerStatus: config.footerStatus,
       timeoutMs: config.callTimeoutMs,

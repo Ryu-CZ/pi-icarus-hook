@@ -26,6 +26,20 @@ def normalize(value):
                 return value
     return value
 
+def call(mod, name, args, kwargs):
+    fn = getattr(mod, name)
+    if mod.__name__ != "icarus.hooks" or name != "on_session_start" or kwargs.pop("inject_soul", True):
+        return fn(*args, **kwargs)
+
+    # Icarus combines SOUL.md with memory before returning it. Skip only the loader.
+    state = mod.state
+    load_soul = state.load_soul
+    state.load_soul = lambda: ""
+    try:
+        return fn(*args, **kwargs)
+    finally:
+        state.load_soul = load_soul
+
 for line in sys.stdin:
     line = line.strip()
     if not line:
@@ -45,8 +59,7 @@ for line in sys.stdin:
                     sys.modules.pop("icarus", None)
                     raise
             mod = importlib.import_module("icarus." + req["module"])
-            fn = getattr(mod, req["function"])
-            result = fn(*(req.get("args") or []), **(req.get("kwargs") or {}))
+            result = call(mod, req["function"], req.get("args") or [], req.get("kwargs") or {})
         write({"id": req["id"], "ok": True, "result": normalize(result)})
     except Exception as exc:
         write({

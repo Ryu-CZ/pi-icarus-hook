@@ -112,6 +112,7 @@ export function bindHooks(pi: PiApi, bridge: IcarusBridge, config: PiBridgeConfi
       const result = await bridge.hook("on_session_start", {
         session_id: sessionId(ctx),
         platform: config.platform,
+        ...(config.injectSoul === false ? { inject_soul: false } : {}),
       }) as HookResult | null;
       if (!enabled || generation !== currentGeneration) return;
       const startupContext = result?.context || "";

@@ -62,6 +62,7 @@ test("loads pi-icarus-hook settings from project .pi/settings.json", async (t) =
       platform: "pi-settings",
       tools: false,
       adminTools: true,
+      injectSoul: false,
       contextDisplay: true,
       footerStatus: "🪽 Project Icarus",
       timeoutMs: 1234,
@@ -82,6 +83,7 @@ test("loads pi-icarus-hook settings from project .pi/settings.json", async (t) =
   assert.equal(config.platform, "pi-settings");
   assert.equal(config.registerTools, false);
   assert.equal(config.registerAdminTools, true);
+  assert.equal(config.injectSoul, false);
   assert.equal(config.hiddenDisplay, true);
   assert.equal(config.footerStatus, "🪽 Project Icarus");
   assert.equal(config.callTimeoutMs, 1234);

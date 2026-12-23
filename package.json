@@ -1,6 +1,6 @@
 {
   "name": "pi-icarus-hook",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "private": false,
   "description": "Thin Pi lifecycle bridge to local Hermes/Icarus Memory OS hooks and tools",
   "license": "MIT",

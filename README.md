@@ -93,6 +93,10 @@ memory messages by default and disable classification:
 }
 ```
 
+To keep automatic Fabric memory but skip Hermes’s `SOUL.md`, set `"injectSoul": false`
+inside `piIcarusHook`, then start a new Pi session. This does not remove messages
+already injected into existing sessions.
+
 For a different installation, add `"icarusDir": "/path/to/icarus"` and
 `"python": "/path/to/venv/bin/python"` inside `piIcarusHook`.
 Use the Python environment where Icarus's dependencies are installed.

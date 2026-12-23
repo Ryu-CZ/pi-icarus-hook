@@ -39,6 +39,7 @@ test("config inspection returns effective config and settings snippet", () => {
       timeoutMs: 30000,
       classifier: "default",
       classifierTimeoutMs: 5000,
+      injectSoul: true,
       contextDisplay: false,
       footerStatus: "🪽 Icarus",
     },
